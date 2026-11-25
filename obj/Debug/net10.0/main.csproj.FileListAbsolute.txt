@@ -1,0 +1,5 @@
+/home/bibi/Documents/MIP_Project_1/obj/Debug/net10.0/main.GeneratedMSBuildEditorConfig.editorconfig
+/home/bibi/Documents/MIP_Project_1/obj/Debug/net10.0/main.AssemblyInfoInputs.cache
+/home/bibi/Documents/MIP_Project_1/obj/Debug/net10.0/main.AssemblyInfo.cs
+/home/bibi/Documents/MIP_Project_1/obj/Debug/net10.0/main.csproj.CoreCompileInputs.cache
+/home/bibi/Documents/MIP_Project_1/obj/Debug/net10.0/main.sourcelink.json
