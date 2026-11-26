@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <Compile Include="main.cs" />
+    <Compile Include="Moderator.cs" />
   </ItemGroup>
 
 </Project>

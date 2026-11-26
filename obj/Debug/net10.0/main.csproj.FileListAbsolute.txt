@@ -3,3 +3,13 @@
 /home/bibi/Documents/MIP_Project_1/obj/Debug/net10.0/main.AssemblyInfo.cs
 /home/bibi/Documents/MIP_Project_1/obj/Debug/net10.0/main.csproj.CoreCompileInputs.cache
 /home/bibi/Documents/MIP_Project_1/obj/Debug/net10.0/main.sourcelink.json
+/home/bibi/Documents/MIP_Project_1/bin/Debug/net10.0/main
+/home/bibi/Documents/MIP_Project_1/bin/Debug/net10.0/main.deps.json
+/home/bibi/Documents/MIP_Project_1/bin/Debug/net10.0/main.runtimeconfig.json
+/home/bibi/Documents/MIP_Project_1/bin/Debug/net10.0/main.dll
+/home/bibi/Documents/MIP_Project_1/bin/Debug/net10.0/main.pdb
+/home/bibi/Documents/MIP_Project_1/obj/Debug/net10.0/main.dll
+/home/bibi/Documents/MIP_Project_1/obj/Debug/net10.0/refint/main.dll
+/home/bibi/Documents/MIP_Project_1/obj/Debug/net10.0/main.pdb
+/home/bibi/Documents/MIP_Project_1/obj/Debug/net10.0/main.genruntimeconfig.cache
+/home/bibi/Documents/MIP_Project_1/obj/Debug/net10.0/ref/main.dll

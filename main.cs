@@ -1,6 +1,5 @@
 using System;
-
-
+using ProjectModerator;
 class Program
 {
     static void PrintMenu()
@@ -16,7 +15,7 @@ class Program
     static void Main()
     {
         bool exit = false;
-
+        List<string> tempKeywords=new List<string>() {"prost","kys","fuck","stupid","spam"};
         while (!exit)
         {
             PrintMenu();
@@ -26,25 +25,30 @@ class Program
             switch (input)
             {
                 case "1":
-                    Console.WriteLine("Hello, World!");
+                    Moderator mod= new Moderator(tempKeywords);
+                    string input_text = Console.ReadLine() ?? string.Empty;
+                    ModerationResult rezultat = mod.Moderate(input_text);
+                    Console.WriteLine("Verdict :" + rezultat.Verdict);
+                    Console.WriteLine("Cuvinte gasite :" + string.Join(", ", rezultat.Found));
+                    Console.WriteLine("Text dupa moderare :"+ rezultat.CensoredText);
                     Console.WriteLine("Press any key to continue...");
                     temp= Console.ReadLine();
                     break;
 
                 case "2":
-                    Console.WriteLine("Hello, World!");
+                    Console.WriteLine("Not implemented yet!");
                     Console.WriteLine("Press any key to continue...");
                     temp= Console.ReadLine();
                     break;
 
                 case "3":
-                    Console.WriteLine("Hello, World!");
+                    Console.WriteLine("Not implemented yet!");
                     Console.WriteLine("Press any key to continue...");
                     temp= Console.ReadLine();
                     break;
 
                 case "4":
-                    Console.WriteLine("Hello, World!");
+                    Console.WriteLine("Not implemented yet!");
                     Console.WriteLine("Press any key to continue...");
                     temp= Console.ReadLine();
                     break;
