@@ -11,13 +11,13 @@ namespace ProjectModerator
         IReadOnlyList<string> Found,
         string? CensoredText);
 
-    public class Moderator : KeywordHandler
+    public class Moderator 
     {
         private readonly List<string> Keywords;
 
-        public Moderator() :base()
+        public Moderator(List<string> Keywords) 
         {
-            this.Keywords = base.GetKeywords();
+            this.Keywords = Keywords;
         }
 
         public ModerationResult Moderate(string text)

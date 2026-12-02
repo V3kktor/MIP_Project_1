@@ -3,11 +3,22 @@ using System.Reflection;
 using FileException;
 namespace ProjectKeywords{
 
-    public class KeywordHandler
+    public sealed class KeywordHandler
     {
         private List<string> Keywords=[];
-
-        public KeywordHandler()
+        private static KeywordHandler? _instance;
+        public static KeywordHandler Instance
+        {
+            get
+            {
+                if (_instance == null)
+                {
+                    _instance= new KeywordHandler();
+                }
+                return _instance;
+            }
+        }
+        private  KeywordHandler()
         {
             try
             {
@@ -19,10 +30,10 @@ namespace ProjectKeywords{
                     line= sr.ReadLine();
                 }
                 sr.Close();
-            }catch(FileNotFoundException e)
+            }catch(FileNotFoundException)
             {
                 Console.WriteLine("Fisierul nu exista!");
-            }catch(FileNotOpenException e)
+            }catch(FileNotOpenException)
             {
                 Console.WriteLine("Fisierul nu a putut fi deschis!");
             }
@@ -58,14 +69,20 @@ namespace ProjectKeywords{
             {
                 throw new InvalidDataException("Cuvantul cheie nu poate fi spatii goale!");
             }
+            else if(this.Keywords.Contains(Keyword.ToLower().Trim()))
+            {
+                throw new InvalidDataException("Cuvantul exista deja in baza de date!");
+            }
+            
             try{
                 StreamWriter sw= new StreamWriter("/home/bibi/Documents/MIP_Project_1/Keywords.txt");
                 Keyword= Keyword.ToLower();
                 this.Keywords.Add(Keyword);
+                this.Keywords.Order();
                 foreach(string el in this.Keywords)
                     sw.WriteLine(el);
                 sw.Close();
-            }catch(FileNotOpenException e)
+            }catch(FileNotOpenException)
             {
                 
             }

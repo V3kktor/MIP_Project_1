@@ -26,14 +26,14 @@ class Program
             break;
 
             case "1":
-                KeywordHandler kh= new KeywordHandler();
+                KeywordHandler kh= KeywordHandler.Instance;
                 kh.Afisare();
                 Console.WriteLine("Press any key to continue...");
                 temp= Console.ReadLine();
             break;
 
             case "2":
-                KeywordHandler khAdd= new KeywordHandler();
+                KeywordHandler khAdd=KeywordHandler.Instance;
                 bool kwOK=false;
                 while(!kwOK){
                     try{
@@ -44,14 +44,14 @@ class Program
                             kwOK=true;
                 }catch(InvalidDataException e)
                         {
-                            Console.WriteLine(e);
+                            Console.WriteLine(e.Message);
                         }
                 
                 }
             break;
                     
             case "3":
-                Console.WriteLine("Not implemented yet!");
+                
                 Console.WriteLine("Press any key to continue...");
                 temp= Console.ReadLine();
             break;
@@ -88,7 +88,8 @@ class Program
             switch (input)
             {
                 case "1":
-                    Moderator mod= new Moderator();
+                    KeywordHandler kwdh=KeywordHandler.Instance;
+                    Moderator mod= new Moderator(kwdh.GetKeywords());
                     string input_text = Console.ReadLine() ?? string.Empty;
                     ModerationResult rezultat = mod.Moderate(input_text);
                     Console.WriteLine("Verdict :" + rezultat.Verdict);
