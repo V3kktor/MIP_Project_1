@@ -1,7 +1,70 @@
 using System;
+using ProjectKeywords;
 using ProjectModerator;
 class Program
 {
+    static void PrintKeywordMenu()
+    {
+        Console.Clear();
+            Console.WriteLine("-----Meniu-----");
+            Console.WriteLine("1: Afiseaza Cuvintele Cheie;");
+            Console.WriteLine("2: Adauga un cuvant cheie;");
+            Console.WriteLine("3: Sterge un cuvant;");
+            Console.WriteLine("0: EXIT.");
+    }
+    static void KeywordMenu()
+    {
+        string? temp;
+        bool EXIT=false;
+        while(!EXIT){
+        PrintKeywordMenu();
+        string? input=Console.ReadLine();
+        switch (input)
+        {
+            case "0":
+                EXIT=true;
+            break;
+
+            case "1":
+                KeywordHandler kh= new KeywordHandler();
+                kh.Afisare();
+                Console.WriteLine("Press any key to continue...");
+                temp= Console.ReadLine();
+            break;
+
+            case "2":
+                KeywordHandler khAdd= new KeywordHandler();
+                bool kwOK=false;
+                while(!kwOK){
+                    try{
+                        Console.WriteLine("Dati cuvantul cheie pe care doriti sa il adaugati: ");
+
+                        string? keyword=Console.ReadLine();
+                            khAdd.AddKeyword(keyword);
+                            kwOK=true;
+                }catch(InvalidDataException e)
+                        {
+                            Console.WriteLine(e);
+                        }
+                
+                }
+            break;
+                    
+            case "3":
+                Console.WriteLine("Not implemented yet!");
+                Console.WriteLine("Press any key to continue...");
+                temp= Console.ReadLine();
+            break;
+
+            default:
+                Console.WriteLine("Input invalid!");
+                break;
+        }
+        
+        
+        }
+    }
+
     static void PrintMenu()
     {
         Console.Clear();
@@ -15,7 +78,7 @@ class Program
     static void Main()
     {
         bool exit = false;
-        List<string> tempKeywords=new List<string>() {"prost","kys","fuck","stupid","spam"};
+        
         while (!exit)
         {
             PrintMenu();
@@ -25,7 +88,7 @@ class Program
             switch (input)
             {
                 case "1":
-                    Moderator mod= new Moderator(tempKeywords);
+                    Moderator mod= new Moderator();
                     string input_text = Console.ReadLine() ?? string.Empty;
                     ModerationResult rezultat = mod.Moderate(input_text);
                     Console.WriteLine("Verdict :" + rezultat.Verdict);
@@ -33,10 +96,11 @@ class Program
                     Console.WriteLine("Text dupa moderare :"+ rezultat.CensoredText);
                     Console.WriteLine("Press any key to continue...");
                     temp= Console.ReadLine();
+                    
                     break;
 
                 case "2":
-                    Console.WriteLine("Not implemented yet!");
+                    KeywordMenu();
                     Console.WriteLine("Press any key to continue...");
                     temp= Console.ReadLine();
                     break;

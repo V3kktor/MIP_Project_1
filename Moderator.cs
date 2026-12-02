@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using ProjectKeywords;
 namespace ProjectModerator
 {
 
@@ -10,13 +11,13 @@ namespace ProjectModerator
         IReadOnlyList<string> Found,
         string? CensoredText);
 
-    public class Moderator
+    public class Moderator : KeywordHandler
     {
         private readonly List<string> Keywords;
 
-        public Moderator(List<string> keywords)
+        public Moderator() :base()
         {
-            Keywords = keywords;
+            this.Keywords = base.GetKeywords();
         }
 
         public ModerationResult Moderate(string text)

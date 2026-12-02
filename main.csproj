@@ -11,6 +11,8 @@
   <ItemGroup>
     <Compile Include="main.cs" />
     <Compile Include="Moderator.cs" />
+    <Compile Include="KeywordHandler.cs" />
+    <Compile Include="FileNotOpenException.cs" />
   </ItemGroup>
 
 </Project>
