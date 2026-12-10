@@ -1,7 +1,9 @@
+namespace WrongInputE{
 public class WrongInputException : Exception
 {
-    WrongInputException(string message) : base(message)
+    public WrongInputException(string message) : base(message)
     {
         
     }
+}
 }

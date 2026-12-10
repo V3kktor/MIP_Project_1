@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using FileException;
+using WrongInputE;
 namespace ProjectKeywords{
 
     public sealed class KeywordHandler
@@ -55,9 +56,63 @@ namespace ProjectKeywords{
             Console.WriteLine("\n");
 
         }
+
+        public bool KwExists(string? keywrd)
+        {
+            if (keywrd == null)
+            {
+                return false;
+            }    
+            else if (keywrd.IsWhiteSpace())
+            {
+                return false;
+            }
+            else if (this.Keywords.Contains(keywrd.ToLower().Trim()))
+            {
+                return true;
+            }
+            return false;
+        }
         public List<String> GetKeywords()
         {
             return this.Keywords;
+        }
+
+        public void DeleteKeyword(string? keyword)
+        {
+    
+            if (keyword == null)
+            {
+                throw new WrongInputException("Cuvantul nu poate fi null!");
+            }
+            else if (keyword.Trim().Length == 0)
+            {
+                throw new WrongInputException("Cuvantul nu poate fi gol!");
+
+            }else if (!this.Keywords.Contains(keyword.ToLower().Trim()))
+            {
+                throw new WrongInputException("Cuvantul nu exista nu ai cum sa il stergi!");
+
+            }
+            else
+            {
+                try{StreamWriter sw = new StreamWriter("/home/bibi/Documents/MIP_Project_1/Keywords.txt");
+                keyword= keyword.ToLower().Trim();
+                this.Keywords.Remove(keyword);
+                this.Keywords.Sort();
+                foreach(var e in this.Keywords)
+                {
+                    sw.WriteLine(e);
+
+                }
+                sw.Close();
+            
+            }catch(FileNotOpenException)
+                {
+                    
+                }
+            }
+
         }
         public void AddKeyword(string? Keyword)
         {
@@ -78,7 +133,7 @@ namespace ProjectKeywords{
                 StreamWriter sw= new StreamWriter("/home/bibi/Documents/MIP_Project_1/Keywords.txt");
                 Keyword= Keyword.ToLower();
                 this.Keywords.Add(Keyword);
-                this.Keywords.Order();
+                this.Keywords.Sort();
                 foreach(string el in this.Keywords)
                     sw.WriteLine(el);
                 sw.Close();

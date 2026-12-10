@@ -1,6 +1,6 @@
 using System;
 using ProjectKeywords;
-
+using WrongInputE;
 namespace KeywordMenuSpace
 {
     
@@ -64,7 +64,34 @@ public static void KwMenu()
                             try
                             {
                                 string? keywordToDelete= Console.ReadLine();
-    
+                                    if (khDEL.KwExists(keywordToDelete))
+                                    {
+                                        Console.WriteLine("Are you sure you want to delete this keyword?(Y/N)");
+                                        bool doneConfirm=false;
+                                        while(!doneConfirm){
+                                        string? confirm=Console.ReadLine();
+                                            if (confirm == null)
+                                            {
+                                                Console.WriteLine("Invalid input!");
+                                            }
+                                        else if(confirm.ToLower().Trim()== "y")
+                                            {
+                                                khDEL.DeleteKeyword(keywordToDelete);
+                                                doneConfirm=true;
+                                                delOK=true;
+                                            }
+                                        else if (confirm.ToLower().Trim() == "n")
+                                            {
+                                                Console.WriteLine("Keyword-ul nu a fost sters!");
+                                                doneConfirm=true;
+                                                delOK=true;
+                                            }
+                                            else
+                                            {
+                                                Console.WriteLine("Invalid input!");
+                                            }
+                                        }
+                                    }else { Console.WriteLine("Cuvantul nu exista!");}
                             }
                             catch(WrongInputException e)
                             {
