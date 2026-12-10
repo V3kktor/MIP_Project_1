@@ -1,70 +1,10 @@
 using System;
 using ProjectKeywords;
 using ProjectModerator;
+using KeywordMenuSpace;
 class Program
 {
-    static void PrintKeywordMenu()
-    {
-        Console.Clear();
-            Console.WriteLine("-----Meniu-----");
-            Console.WriteLine("1: Afiseaza Cuvintele Cheie;");
-            Console.WriteLine("2: Adauga un cuvant cheie;");
-            Console.WriteLine("3: Sterge un cuvant;");
-            Console.WriteLine("0: EXIT.");
-    }
-    static void KeywordMenu()
-    {
-        string? temp;
-        bool EXIT=false;
-        while(!EXIT){
-        PrintKeywordMenu();
-        string? input=Console.ReadLine();
-        switch (input)
-        {
-            case "0":
-                EXIT=true;
-            break;
-
-            case "1":
-                KeywordHandler kh= KeywordHandler.Instance;
-                kh.Afisare();
-                Console.WriteLine("Press any key to continue...");
-                temp= Console.ReadLine();
-            break;
-
-            case "2":
-                KeywordHandler khAdd=KeywordHandler.Instance;
-                bool kwOK=false;
-                while(!kwOK){
-                    try{
-                        Console.WriteLine("Dati cuvantul cheie pe care doriti sa il adaugati: ");
-
-                        string? keyword=Console.ReadLine();
-                            khAdd.AddKeyword(keyword);
-                            kwOK=true;
-                }catch(InvalidDataException e)
-                        {
-                            Console.WriteLine(e.Message);
-                        }
-                
-                }
-            break;
-                    
-            case "3":
-                
-                Console.WriteLine("Press any key to continue...");
-                temp= Console.ReadLine();
-            break;
-
-            default:
-                Console.WriteLine("Input invalid!");
-                break;
-        }
-        
-        
-        }
-    }
-
+    
     static void PrintMenu()
     {
         Console.Clear();
@@ -75,6 +15,7 @@ class Program
             Console.WriteLine("4: Statistici;");
             Console.WriteLine("0: EXIT.");
     }
+    
     static void Main()
     {
         bool exit = false;
@@ -101,7 +42,7 @@ class Program
                     break;
 
                 case "2":
-                    KeywordMenu();
+                    KeywordMenu.KwMenu();
                     Console.WriteLine("Press any key to continue...");
                     temp= Console.ReadLine();
                     break;

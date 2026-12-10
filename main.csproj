@@ -13,6 +13,8 @@
     <Compile Include="Moderator.cs" />
     <Compile Include="KeywordHandler.cs" />
     <Compile Include="FileNotOpenException.cs" />
+    <Compile Include="KeywordMenu.cs" />
+    <Compile Include="WrongInputException.cs" />
   </ItemGroup>
 
 </Project>
