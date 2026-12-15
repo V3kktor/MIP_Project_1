@@ -19,7 +19,7 @@ namespace ProjectModerator
         {
             this.Keywords = Keywords;
         }
-
+        public event Action < ModerationResult >? MessageModerated ;
         public ModerationResult Moderate(string text)
         {
             List<string> foundWords = new();
@@ -49,8 +49,10 @@ namespace ProjectModerator
                 verdict = Verdict.Cenzurat;
             else
                 verdict = Verdict.Blocat;
-
-            return new ModerationResult(text, verdict, foundWords, censoredText);
+            
+            ModerationResult result= new ModerationResult(text, verdict, foundWords, censoredText);
+            MessageModerated?.Invoke(result);
+            return result;
         }
     }
 }
