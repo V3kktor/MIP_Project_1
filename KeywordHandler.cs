@@ -93,6 +93,9 @@ namespace ProjectKeywords{
             {
                 throw new WrongInputException("Cuvantul nu exista nu ai cum sa il stergi!");
 
+            }else if (keyword.Trim().Length>64)
+            {
+                throw new WrongInputException("Cuvantul cheie este prea lung!");
             }
             else
             {
