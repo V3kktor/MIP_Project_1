@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Include="main.cs" />
     <Compile Include="Moderator.cs" />
     <Compile Include="KeywordHandler.cs" />
@@ -17,6 +21,8 @@
     <Compile Include="WrongInputException.cs" />
     <Compile Include="UI.cs"/>
     <Compile Include="ModerationStats.cs"/>
+    <Compile Include="KeywordRepository.cs" />
+    <Compile Include="ModerationLogRepo.cs" />
   </ItemGroup>
 
 </Project>

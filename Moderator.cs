@@ -19,6 +19,21 @@ namespace ProjectModerator
         {
             this.Keywords = Keywords;
         }
+
+        public void AddKeyword(string keyword)
+        {
+            if (!Keywords.Contains(keyword, StringComparer.OrdinalIgnoreCase))
+            {
+                Keywords.Add(keyword);
+            }
+        }
+
+        public void RemoveKeyword(string keyword)
+        {
+            Keywords.RemoveAll(existing =>
+                string.Equals(existing, keyword, StringComparison.OrdinalIgnoreCase));
+        }
+
         public event Action < ModerationResult >? MessageModerated ;
         public ModerationResult Moderate(string text)
         {

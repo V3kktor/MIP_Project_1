@@ -1,110 +1,185 @@
-using System;
-using ProjectKeywords;
+using System.Diagnostics;
 using ProjectModerator;
 using KeywordMenuSpace;
 using UserInterfaces;
 using StatsHandler;
 using WrongInputE;
+using Repository;
 
-
-string ReadMessage()
+internal static class Program
 {
-    string? to_return;
-    to_return=Console.ReadLine();
-    if(to_return==null)
+    private static void PrintMenu()
     {
-        throw new WrongInputException("Mesaj inexistent!");
-    }else if(to_return.IsWhiteSpace())
-    {
-        throw new WrongInputException("Mesajul nu poate fi gol!");
-
-    }else if(to_return.Trim().Length>500)
-    {
-        throw new WrongInputException("Mesajul este prea lung! (max 500 caractere!)");
+        Console.Clear();
+        Console.WriteLine("-----Meniu-----");
+        Console.WriteLine("1: Moderaza un mesaj;");
+        Console.WriteLine("2: Cuvinte-cheie;");
+        Console.WriteLine("3: Moderare in lot;");
+        Console.WriteLine("4: Statistici;");
+        Console.WriteLine("0: EXIT.");
     }
-    return to_return;
-}
 
-void PrintMenu()
-{
-    Console.Clear();
-    Console.WriteLine("-----Meniu-----");
-    Console.WriteLine("1: Moderaza un mesaj;");
-    Console.WriteLine("2: Cuvinte-cheie;");
-    Console.WriteLine("3: Moderare in lot;");
-    Console.WriteLine("4: Statistici;");
-    Console.WriteLine("0: EXIT.");
-}
-
-bool exit = false;
-KeywordHandler kwdh = KeywordHandler.Instance;
-Moderator mod = new Moderator(kwdh.GetKeywords());
-UserInterface UI = UserInterface.Instance;
-mod.MessageModerated += UI.PrintModResult;
-ModerationStats stats = ModerationStats.Instance;
-mod.MessageModerated += stats.RecordStats;
-while (!exit)
-{
-    PrintMenu();
-
-    string? input = Console.ReadLine();
-    string? temp = null;
-    switch (input)
+    private static string ReadMessage()
     {
-        case "1":
-            string input_text ="";
-            bool inputOK=false;
-            while (!inputOK)
+        string? message = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            throw new WrongInputException("Mesajul nu poate fi gol!");
+        }
+
+        if (message.Trim().Length > 500)
+        {
+            throw new WrongInputException("Mesajul este prea lung! (max 500 caractere!)");
+        }
+
+        return message;
+    }
+
+    private static async Task Main(string[] args)
+    {
+        await KeywordRepository.Instance.InitializeAsync();
+        await ModerationLogRepository.Instance.InitializeAsync();
+
+        var moderator = new Moderator(await KeywordRepository.Instance.GetAllAsync());
+        UserInterface ui = UserInterface.Instance;
+        moderator.MessageModerated += ui.PrintModResult;
+
+        ModerationStats stats = ModerationStats.Instance;
+        moderator.MessageModerated += stats.RecordStats;
+
+        bool exit = false;
+        while (!exit)
+        {
+            PrintMenu();
+            string? input = Console.ReadLine();
+
+            switch (input)
             {
-                Console.Clear();
-                Console.WriteLine("Dati mesajul de moderat: \n");
-                try{
-                    input_text=ReadMessage();
-                    inputOK=true;
-                }
-                catch (WrongInputException e)
+                case "1":
                 {
-                    Console.WriteLine(e.Message);
+                    string message = string.Empty;
+                    bool inputIsValid = false;
+                    while (!inputIsValid)
+                    {
+                        Console.Clear();
+                        Console.WriteLine("Dati mesajul de moderat:\n");
+                        try
+                        {
+                            message = ReadMessage();
+                            inputIsValid = true;
+                        }
+                        catch (WrongInputException exception)
+                        {
+                            Console.WriteLine(exception.Message);
+                            Console.WriteLine("Press any key to continue...");
+                            Console.ReadKey();
+                        }
+                    }
+
+                    ModerationResult result = moderator.Moderate(message);
+                    await ModerationLogRepository.Instance.LogAsync(result);
                     Console.WriteLine("Press any key to continue...");
                     Console.ReadKey();
+                    break;
                 }
-                
+
+                case "2":
+                    await KeywordMenu.KwMenuAsync(moderator);
+                    break;
+
+                case "3":
+                    await ProcessBatchAsync(moderator, ui);
+                    Console.WriteLine("Press any key to continue...");
+                    Console.ReadKey();
+                    break;
+
+                case "4":
+                    Console.Clear();
+                    Console.WriteLine("Statisticile moderatorului:\n");
+                    Console.WriteLine(stats);
+                    Console.WriteLine("Press any key to continue...");
+                    Console.ReadKey();
+                    break;
+
+                case "0":
+                    exit = true;
+                    break;
+
+                default:
+                    Console.WriteLine("Invalid Input!");
+                    Console.WriteLine("Press any key to continue...");
+                    Console.ReadKey();
+                    break;
             }
-            
-            ModerationResult rezultat = mod.Moderate(input_text);
-            Console.WriteLine("Press any key to continue...");
-            Console.ReadKey();
+        }
+    }
 
-            break;
+    private static async Task ProcessBatchAsync(Moderator moderator, UserInterface ui)
+    {
+        string path;
+        while (true)
+        {
+            Console.WriteLine("Dati calea catre fisierul text:");
+            string? inputPath = Console.ReadLine();
+            if (inputPath is null)
+            {
+                Console.WriteLine("Calea catre fisier nu a fost furnizata.");
+                return;
+            }
 
-        case "2":
-            KeywordMenu.KwMenu();
-            Console.WriteLine("Press any key to continue...");
-            Console.ReadKey();
-            break;
+            path = inputPath.Trim();
+            if (File.Exists(path))
+            {
+                break;
+            }
 
-        case "3":
-            Console.WriteLine("Not implemented yet!");
-            Console.WriteLine("Press any key to continue...");
-            Console.ReadKey();
-            break;
+            Console.WriteLine("Fisierul nu exista. Incercati din nou.");
+        }
 
-        case "4":
-        Console.Clear();
-            Console.WriteLine("Statisticile moderatorului:\n");
-            Console.WriteLine(stats);
-            Console.WriteLine("Press any key to continue...");
-            Console.ReadKey();
-            break;
+        int processed = 0;
+        int permitted = 0;
+        int censored = 0;
+        int blocked = 0;
+        Stopwatch stopwatch = Stopwatch.StartNew();
+        moderator.MessageModerated -= ui.PrintModResult;
 
-        case "0":
-            exit = true;
-            break;
+        try
+        {
+            await foreach (string line in File.ReadLinesAsync(path))
+            {
+                if (string.IsNullOrWhiteSpace(line))
+                {
+                    continue;
+                }
 
-        default:
-            Console.WriteLine("Invalid Input!");
-            Console.WriteLine("Press any key to continue...");
-            temp = Console.ReadLine();
-            break;
+                ModerationResult result = moderator.Moderate(line);
+                await ModerationLogRepository.Instance.LogAsync(result);
+                processed++;
+
+                switch (result.Verdict)
+                {
+                    case Verdict.Permis:
+                        permitted++;
+                        break;
+                    case Verdict.Cenzurat:
+                        censored++;
+                        break;
+                    case Verdict.Blocat:
+                        blocked++;
+                        break;
+                }
+            }
+        }
+        finally
+        {
+            stopwatch.Stop();
+            moderator.MessageModerated += ui.PrintModResult;
+        }
+
+        Console.WriteLine($"Mesaje procesate: {processed}");
+        Console.WriteLine($"Permis: {permitted}");
+        Console.WriteLine($"Cenzurat: {censored}");
+        Console.WriteLine($"Blocat: {blocked}");
+        Console.WriteLine($"Timp total: {stopwatch.ElapsedMilliseconds} ms");
     }
 }

@@ -1,117 +1,92 @@
 using System;
-using ProjectKeywords;
-using WrongInputE;
+using ProjectModerator;
+using Repository;
+
 namespace KeywordMenuSpace
 {
-    
-public class KeywordMenu{
-
-static void PrintKeywordMenu()
+    public class KeywordMenu
     {
-        Console.Clear();
+        private static void PrintKeywordMenu()
+        {
+            Console.Clear();
             Console.WriteLine("-----Meniu-----");
             Console.WriteLine("1: Afiseaza Cuvintele Cheie;");
             Console.WriteLine("2: Adauga un cuvant cheie;");
             Console.WriteLine("3: Sterge un cuvant;");
             Console.WriteLine("0: EXIT.");
-    }
-public static void KwMenu()
-    {
-        string? temp;
-        bool EXIT=false;
-        while(!EXIT){
-        PrintKeywordMenu();
-        string? input=Console.ReadLine();
-        switch (input)
+        }
+
+        public static async Task KwMenuAsync(Moderator moderator)
         {
-            case "0":
-                EXIT=true;
-            break;
+            bool exit = false;
+            while (!exit)
+            {
+                PrintKeywordMenu();
+                string? input = Console.ReadLine();
+                switch (input)
+                {
+                    case "0":
+                        exit = true;
+                        break;
 
-            case "1":
-                KeywordHandler kh= KeywordHandler.Instance;
-                kh.Afisare();
-                Console.WriteLine("Press any key to continue...");
-                temp= Console.ReadLine();
-            break;
+                    case "1":
+                        List<string> keywords = await KeywordRepository.Instance.GetAllAsync();
+                        Console.WriteLine(keywords.Count == 0
+                            ? "Nu exista cuvinte cheie."
+                            : string.Join(", ", keywords));
+                        WaitForContinue();
+                        break;
 
-            case "2":
-                KeywordHandler khAdd=KeywordHandler.Instance;
-                bool kwOK=false;
-                while(!kwOK){
-                    try{
-                        Console.WriteLine("Dati cuvantul cheie pe care doriti sa il adaugati: ");
-
-                        string? keyword=Console.ReadLine();
-                            khAdd.AddKeyword(keyword);
-                            kwOK=true;
-                }catch(InvalidDataException e)
+                    case "2":
+                        Console.WriteLine("Dati cuvantul cheie pe care doriti sa il adaugati:");
+                        string? keywordToAdd = Console.ReadLine()?.Trim();
+                        if (string.IsNullOrWhiteSpace(keywordToAdd))
                         {
-                            Console.WriteLine(e.Message);
+                            Console.WriteLine("Cuvantul cheie nu poate fi gol.");
                         }
-                
+                        else if (await KeywordRepository.Instance.AddAsync(keywordToAdd))
+                        {
+                            moderator.AddKeyword(keywordToAdd);
+                            Console.WriteLine("Cuvantul cheie a fost adaugat.");
+                        }
+                        else
+                        {
+                            Console.WriteLine("Cuvantul cheie exista deja.");
+                        }
+                        WaitForContinue();
+                        break;
+
+                    case "3":
+                        Console.WriteLine("Ce cuvant doriti sa stergeti?");
+                        string? keywordToDelete = Console.ReadLine()?.Trim();
+                        if (string.IsNullOrWhiteSpace(keywordToDelete))
+                        {
+                            Console.WriteLine("Cuvantul cheie nu poate fi gol.");
+                        }
+                        else if (await KeywordRepository.Instance.DeleteAsync(keywordToDelete))
+                        {
+                            moderator.RemoveKeyword(keywordToDelete);
+                            Console.WriteLine("Cuvantul cheie a fost sters.");
+                        }
+                        else
+                        {
+                            Console.WriteLine("Cuvantul nu exista.");
+                        }
+                        WaitForContinue();
+                        break;
+
+                    default:
+                        Console.WriteLine("Input invalid!");
+                        WaitForContinue();
+                        break;
                 }
-            break;
-                    
-            case "3":
-            KeywordHandler khDEL= KeywordHandler.Instance;
-                bool delOK=false;
-                    while (!delOK)
-                    {
-                        Console.WriteLine("Ce cuvant doriti sa stergeti");
-                        while (!delOK)
-                        {
-                            try
-                            {
-                                string? keywordToDelete= Console.ReadLine();
-                                    if (khDEL.KwExists(keywordToDelete))
-                                    {
-                                        Console.WriteLine("Are you sure you want to delete this keyword?(Y/N)");
-                                        bool doneConfirm=false;
-                                        while(!doneConfirm){
-                                        string? confirm=Console.ReadLine();
-                                            if (confirm == null)
-                                            {
-                                                Console.WriteLine("Invalid input!");
-                                            }
-                                        else if(confirm.ToLower().Trim()== "y")
-                                            {
-                                                khDEL.DeleteKeyword(keywordToDelete);
-                                                doneConfirm=true;
-                                                delOK=true;
-                                            }
-                                        else if (confirm.ToLower().Trim() == "n")
-                                            {
-                                                Console.WriteLine("Keyword-ul nu a fost sters!");
-                                                doneConfirm=true;
-                                                delOK=true;
-                                            }
-                                            else
-                                            {
-                                                Console.WriteLine("Invalid input!");
-                                            }
-                                        }
-                                    }else { Console.WriteLine("Cuvantul nu exista!");}
-                            }
-                            catch(WrongInputException e)
-                            {
-                                Console.WriteLine(e.Message);
-                            }
-                        }
-                        
-                    }
-                Console.WriteLine("Press any key to continue...");
-                temp= Console.ReadLine();
-            break;
-
-            default:
-                Console.WriteLine("Input invalid!");
-                break;
+            }
         }
-        
-        
+
+        private static void WaitForContinue()
+        {
+            Console.WriteLine("Press any key to continue...");
+            Console.ReadKey();
         }
     }
-
-}
 }
