@@ -2,6 +2,8 @@ using System;
 using ProjectKeywords;
 using ProjectModerator;
 using KeywordMenuSpace;
+using UserInterfaces;
+
 class Program
 {
     
@@ -19,7 +21,10 @@ class Program
     static void Main()
     {
         bool exit = false;
-        
+        KeywordHandler kwdh=KeywordHandler.Instance;
+        Moderator mod= new Moderator(kwdh.GetKeywords());
+        UserInterface UI= UserInterface.Instance;
+        mod.MessageModerated+= UI.PrintModResult;
         while (!exit)
         {
             PrintMenu();
@@ -29,13 +34,13 @@ class Program
             switch (input)
             {
                 case "1":
-                    KeywordHandler kwdh=KeywordHandler.Instance;
-                    Moderator mod= new Moderator(kwdh.GetKeywords());
+                    
+                    
                     string input_text = Console.ReadLine() ?? string.Empty;
                     ModerationResult rezultat = mod.Moderate(input_text);
-                    Console.WriteLine("Verdict :" + rezultat.Verdict);
-                    Console.WriteLine("Cuvinte gasite :" + string.Join(", ", rezultat.Found));
-                    Console.WriteLine("Text dupa moderare :"+ rezultat.CensoredText);
+                    
+                    
+                   
                     Console.WriteLine("Press any key to continue...");
                     temp= Console.ReadLine();
                     
