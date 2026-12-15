@@ -16,6 +16,7 @@
     <Compile Include="KeywordMenu.cs" />
     <Compile Include="WrongInputException.cs" />
     <Compile Include="UI.cs"/>
+    <Compile Include="ModerationStats.cs"/>
   </ItemGroup>
 
 </Project>

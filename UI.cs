@@ -13,11 +13,11 @@ public sealed class UserInterface
             return _instance;
     }
     }
-    protected void PrintAll(ModerationResult rezultat){
+    private void PrintAll(ModerationResult rezultat){
 
-                Console.WriteLine("Verdict :" + rezultat.Verdict);
-                    Console.WriteLine("Cuvinte gasite :" + string.Join(", ", rezultat.Found));
-                    Console.WriteLine("Text dupa moderare :"+ rezultat.CensoredText);
+        Console.WriteLine("Verdict :" + rezultat.Verdict);
+        Console.WriteLine("Cuvinte gasite :" + string.Join(", ", rezultat.Found));
+        Console.WriteLine("Text dupa moderare :"+ rezultat.CensoredText);
         
 
     }
