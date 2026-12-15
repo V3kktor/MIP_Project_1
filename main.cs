@@ -35,8 +35,13 @@ internal static class Program
         return message;
     }
 
-    private static async Task Main(string[] args)
+    private static async Task<int> Main(string[] args)
     {
+        if (args.Length > 0)
+        {
+            return await RunScanCommandAsync(args);
+        }
+
         await KeywordRepository.Instance.InitializeAsync();
         await ModerationLogRepository.Instance.InitializeAsync();
 
@@ -112,6 +117,68 @@ internal static class Program
                     break;
             }
         }
+
+        return 0;
+    }
+
+    private static async Task<int> RunScanCommandAsync(string[] args)
+    {
+        if (args.Length != 2 || !string.Equals(args[0], "scan", StringComparison.OrdinalIgnoreCase))
+        {
+            Console.Error.WriteLine("Utilizare: dotnet run -- scan <fisier.txt>");
+            return 1;
+        }
+
+        string path = args[1];
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        {
+            Console.Error.WriteLine($"Fisierul nu exista sau calea este invalida: {path}");
+            return 1;
+        }
+
+        await KeywordRepository.Instance.InitializeAsync();
+        await ModerationLogRepository.Instance.InitializeAsync();
+        var moderator = new Moderator(await KeywordRepository.Instance.GetAllAsync());
+
+        int processed = 0;
+        int permitted = 0;
+        int censored = 0;
+        int blocked = 0;
+        Stopwatch stopwatch = Stopwatch.StartNew();
+
+        await foreach (string line in File.ReadLinesAsync(path))
+        {
+            if (string.IsNullOrWhiteSpace(line))
+            {
+                continue;
+            }
+
+            ModerationResult result = moderator.Moderate(line);
+            await ModerationLogRepository.Instance.LogAsync(result);
+            processed++;
+
+            switch (result.Verdict)
+            {
+                case Verdict.Permis:
+                    permitted++;
+                    break;
+                case Verdict.Cenzurat:
+                    censored++;
+                    break;
+                case Verdict.Blocat:
+                    blocked++;
+                    break;
+            }
+        }
+
+        stopwatch.Stop();
+        Console.WriteLine($"Mesaje procesate: {processed}");
+        Console.WriteLine($"Permis: {permitted}");
+        Console.WriteLine($"Cenzurat: {censored}");
+        Console.WriteLine($"Blocat: {blocked}");
+        Console.WriteLine($"Timp total: {stopwatch.ElapsedMilliseconds} ms");
+
+        return blocked == 0 ? 0 : 1;
     }
 
     private static async Task ProcessBatchAsync(Moderator moderator, UserInterface ui)
