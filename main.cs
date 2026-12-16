@@ -177,7 +177,7 @@ internal static class Program
         Console.WriteLine($"Cenzurat: {censored}");
         Console.WriteLine($"Blocat: {blocked}");
         Console.WriteLine($"Timp total: {stopwatch.ElapsedMilliseconds} ms");
-
+        Console.ReadKey();
         return blocked == 0 ? 0 : 1;
     }
 

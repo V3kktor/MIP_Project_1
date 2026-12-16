@@ -1,6 +1,7 @@
 using System;
 using ProjectModerator;
 using Repository;
+using DoNotDelete;
 
 namespace KeywordMenuSpace
 {
@@ -59,7 +60,7 @@ namespace KeywordMenuSpace
                     case "3":
                         Console.WriteLine("Ce cuvant doriti sa stergeti?");
                         string? keywordToDelete = Console.ReadLine()?.Trim();
-                        if (string.IsNullOrWhiteSpace(keywordToDelete))
+                        try{if (string.IsNullOrWhiteSpace(keywordToDelete))
                         {
                             Console.WriteLine("Cuvantul cheie nu poate fi gol.");
                         }
@@ -71,6 +72,10 @@ namespace KeywordMenuSpace
                         else
                         {
                             Console.WriteLine("Cuvantul nu exista.");
+                        }
+                        }catch(DoNotDeleteException e)
+                        {
+                            Console.WriteLine(e.Message);
                         }
                         WaitForContinue();
                         break;

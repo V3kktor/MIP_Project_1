@@ -1,3 +1,4 @@
+using DoNotDelete;
 using Microsoft.Data.Sqlite;
 
 namespace Repository;
@@ -65,14 +66,35 @@ public sealed class KeywordRepository
 
     public async Task<bool> DeleteAsync(string keyword)
     {
-        await using var connection = new SqliteConnection(connectionString);
-        await connection.OpenAsync();
+        Console.WriteLine("Sigur vrei sa stergi cuvantul?(Y/N)");
+        bool deleteok=false;
+        while(!deleteok)
+        {
+            string? confirm= Console.ReadLine();
+            if (confirm == null)
+            {
+                Console.WriteLine("Raspunsul nu poate fi null!");
+            }else if (confirm.IsWhiteSpace())
+            {
+                Console.WriteLine("Raspunsul nu poate fi gol!");
+            }else if (confirm.Trim().ToLower().Equals("y"))
+            {
+                
+            await using var connection = new SqliteConnection(connectionString);
+            await connection.OpenAsync();
 
-        await using var command = connection.CreateCommand();
-        command.CommandText = "DELETE FROM Keywords WHERE Keyword = @keyword";
-        command.Parameters.AddWithValue("@keyword", keyword);
-
-        return await command.ExecuteNonQueryAsync() > 0;
+            await using var command = connection.CreateCommand();
+            command.CommandText = "DELETE FROM Keywords WHERE Keyword = @keyword";
+            command.Parameters.AddWithValue("@keyword", keyword);
+            return await command.ExecuteNonQueryAsync() > 0;
+            }
+            else
+            {
+                throw new DoNotDeleteException("Cuvantul nu a fost sters!");
+            }
+        }
+        return false;
+        
     }
     public async Task<bool> Afisare()
     {

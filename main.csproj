@@ -23,6 +23,7 @@
     <Compile Include="ModerationStats.cs"/>
     <Compile Include="KeywordRepository.cs" />
     <Compile Include="ModerationLogRepo.cs" />
+    <Compile Include="DoNotDeleteException.cs"/>
   </ItemGroup>
 
 </Project>

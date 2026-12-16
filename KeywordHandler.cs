@@ -130,7 +130,11 @@ namespace ProjectKeywords{
             else if(this.Keywords.Contains(Keyword.ToLower().Trim()))
             {
                 throw new InvalidDataException("Cuvantul exista deja in baza de date!");
+            }else if (Keyword.Trim().Length>64)
+            {
+                throw new WrongInputException("Cuvantul cheie este prea lung!");
             }
+            else
             
             try{
                 StreamWriter sw= new StreamWriter("/home/bibi/Documents/MIP_Project_1/Keywords.txt");

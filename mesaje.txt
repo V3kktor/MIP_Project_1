@@ -62,4 +62,5 @@ Exemplu cu doua cuvinte: idiot si prost.
 Alt test cu stupid si bou.
 Continua sa formulezi raspunsurile respectuos.
 Documentatia a fost actualizata cu exemple.
-Acesta este ultimul mesaj curat din set.
+Acesta este ultimul mesaj curat din se
+test : bou bou bou
